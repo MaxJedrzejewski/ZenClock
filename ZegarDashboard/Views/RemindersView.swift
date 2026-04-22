@@ -81,6 +81,8 @@ struct RemindersView: View {
             } else {
                 reminderList
             }
+
+            Spacer(minLength: 0)
         }
         .padding()
     }

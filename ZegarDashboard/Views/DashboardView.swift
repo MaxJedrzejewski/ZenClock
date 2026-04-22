@@ -46,14 +46,9 @@ struct DashboardView: View {
                 locationAuthorized: isLocationAuthorized
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.white.opacity(0.05))
 
-            Divider()
-                .overlay(.white.opacity(0.15))
-
-            RemindersView(reminderManager: viewModel.reminderManager)
+RemindersView(reminderManager: viewModel.reminderManager)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(.white.opacity(0.05))
         }
     }
 
