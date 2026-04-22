@@ -14,6 +14,10 @@ import EventKit
 @Observable
 class ReminderManager {
     var reminders: [ReminderItem] = []
+    var availableCalendars: [ReminderCalendar] = []
+    var selectedCalendarID: String? = UserDefaults.standard.string(forKey: "selectedReminderCalendarID") {
+        didSet { UserDefaults.standard.set(selectedCalendarID, forKey: "selectedReminderCalendarID") }
+    }
     var isAuthorized: Bool = false
     var isLoading: Bool = false
 
@@ -40,11 +44,35 @@ class ReminderManager {
             let granted = try await store.requestFullAccessToReminders()
             isAuthorized = granted
             if granted {
+                loadAvailableCalendars()
                 await fetchReminders()
             }
         } catch {
             isAuthorized = false
         }
+    }
+
+    /// Populates the list of available reminder calendars/folders
+    private func loadAvailableCalendars() {
+        availableCalendars = store.calendars(for: .reminder)
+            .map { ReminderCalendar(id: $0.calendarIdentifier, name: $0.title) }
+            .sorted { $0.name < $1.name }
+    }
+
+    /// Changes the selected folder and re-fetches reminders
+    @MainActor
+    func selectCalendar(id: String?) async {
+        selectedCalendarID = id
+        await fetchReminders()
+    }
+
+    /// Marks the reminder with the given identifier as completed and removes it from the list
+    @MainActor
+    func complete(id: String) {
+        guard let ekReminder = store.calendarItem(withIdentifier: id) as? EKReminder else { return }
+        ekReminder.isCompleted = true
+        try? store.save(ekReminder, commit: true)
+        reminders.removeAll { $0.id == id }
     }
 
     /// Fetches all incomplete reminders from every calendar
@@ -53,10 +81,14 @@ class ReminderManager {
         guard isAuthorized else { return }
         isLoading = true
 
+        let calendarFilter: [EKCalendar]? = selectedCalendarID.flatMap { id in
+            store.calendars(for: .reminder).first { $0.calendarIdentifier == id }.map { [$0] }
+        }
+
         let predicate = store.predicateForIncompleteReminders(
             withDueDateStarting: nil,
             ending: nil,
-            calendars: nil
+            calendars: calendarFilter
         )
 
         let ekReminders = await withCheckedContinuation { continuation in

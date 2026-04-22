@@ -13,3 +13,8 @@ struct ReminderItem: Identifiable {
     let dueDate: Date?
     let calendarName: String
 }
+
+struct ReminderCalendar: Identifiable {
+    let id: String   // EKCalendar.calendarIdentifier
+    let name: String
+}

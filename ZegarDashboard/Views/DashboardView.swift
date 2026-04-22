@@ -2,8 +2,8 @@
 //  DashboardView.swift
 //  ZegarDashboard
 //
-//  Main dashboard layout: clock occupies 3/4 of the screen width,
-//  weather and reminders share a sidebar on the right 1/4.
+//  Main dashboard layout: clock occupies the top half of the screen,
+//  weather and reminders split the bottom half side-by-side.
 //  Dark "Nightstand" theme optimized for iPad landscape.
 //
 
@@ -15,15 +15,14 @@ struct DashboardView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            HStack(spacing: 0) {
-                // Clock area — 75% of the screen width
+            VStack(spacing: 0) {
+                // Clock area — top half of the screen
                 ClockView(currentDate: viewModel.currentDate)
-                    .frame(width: geometry.size.width * 0.75)
+                    .frame(height: geometry.size.height * 0.60)
 
-                // Sidebar — 25% of the screen width
-                sidebar
-                    .frame(width: geometry.size.width * 0.25)
-                    .background(.white.opacity(0.05))
+                // Bottom — weather and reminders side-by-side
+                bottomWidgets
+                    .frame(height: geometry.size.height * 0.40)
             }
         }
         .background(.black)
@@ -37,21 +36,24 @@ struct DashboardView: View {
         }
     }
 
-    // MARK: - Sidebar
+    // MARK: - Bottom Widgets
 
-    private var sidebar: some View {
-        VStack(spacing: 0) {
+    private var bottomWidgets: some View {
+        HStack(spacing: 0) {
             WeatherView(
                 weatherManager: viewModel.weatherManager,
                 cityName: viewModel.locationManager.cityName,
                 locationAuthorized: isLocationAuthorized
             )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.white.opacity(0.05))
 
             Divider()
                 .overlay(.white.opacity(0.15))
 
             RemindersView(reminderManager: viewModel.reminderManager)
-                .frame(maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.white.opacity(0.05))
         }
     }
 

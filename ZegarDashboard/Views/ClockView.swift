@@ -35,28 +35,33 @@ struct ClockView: View {
     // MARK: - Body
 
     var body: some View {
-        VStack(spacing: 8) {
-            // Main time display
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(timeString)
-                    .font(.system(size: 140, weight: .ultraLight))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
+        GeometryReader { geo in
+            let timeFontSize = min(geo.size.height * 0.55, geo.size.width * 0.21)
+            let secondsFontSize = timeFontSize * 0.36
+            let dateFontSize = max(timeFontSize * 0.12, 16)
 
-                Text(":\(secondsString)")
-                    .font(.system(size: 50, weight: .ultraLight))
-                    .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.5))
-                    .padding(.leading, 4)
+            VStack(spacing: geo.size.height * 0.04) {
+                // Main time display
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    Text(timeString)
+                        .font(.system(size: timeFontSize, weight: .ultraLight))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+
+                    Text(":\(secondsString)")
+                        .font(.system(size: secondsFontSize, weight: .ultraLight))
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.5))
+                        .padding(.leading, 4)
+                }
+
+                // Date and day of week
+                Text(dateString)
+                    .font(.system(size: dateFontSize, weight: .light))
+                    .foregroundStyle(.white.opacity(0.6))
             }
-
-            // Date and day of week
-            Text(dateString)
-                .font(.title2)
-                .fontWeight(.light)
-                .foregroundStyle(.white.opacity(0.6))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
