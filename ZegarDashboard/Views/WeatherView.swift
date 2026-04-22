@@ -27,8 +27,9 @@ struct WeatherView: View {
             .font(.headline)
             .foregroundStyle(.white.opacity(0.8))
 
+            Spacer()
+
             if !locationAuthorized {
-                // Location not authorized
                 emptyState(
                     icon: "location.slash.fill",
                     message: "Location access required\nfor weather data"
@@ -37,12 +38,13 @@ struct WeatherView: View {
                 ProgressView()
                     .tint(.white)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
             } else if let error = weatherManager.errorMessage {
                 emptyState(icon: "exclamationmark.icloud.fill", message: error)
             } else {
                 weatherContent
             }
+
+            Spacer()
         }
         .padding()
     }
